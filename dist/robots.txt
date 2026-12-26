@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /b/
+Disallow: /i/
+Disallow: /api/
+
+Sitemap: https://secretbox-at3.pages.dev/sitemap.xml
