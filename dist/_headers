@@ -1,0 +1,16 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+/assets/*
+  Cache-Control: public, max-age=3600
+/b/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/i/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/api/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
