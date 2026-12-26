@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ابعت رسالة مجهولة — SECRET BOX</title>
+<meta name="theme-color" content="#08070f">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">🔒</span><span>SECRET BOX</span></a>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow" id="boxBadge">🔒</span>
+    <h1 id="boxTitle">—</h1>
+    <p class="lead" data-i18n="sendSub"></p>
+  </section>
+
+  <form class="card" id="sendCard" autocomplete="off">
+    <label data-i18n="catLabel"></label>
+    <div class="chips" id="chips"></div>
+    <div style="height:16px"></div>
+    <textarea id="msg" maxlength="500" data-i18n-ph="msgPlaceholder"></textarea>
+    <div class="row" style="margin-top:8px">
+      <span class="tiny grow" id="counter" dir="ltr" style="display:inline-block;text-align:start">0 / 500</span>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn" id="sendBtn" type="submit" data-i18n="send"></button>
+    <p class="tiny" style="margin-top:12px" data-i18n="privacyNote"></p>
+  </form>
+
+  <div class="card sent hidden" id="sentCard">
+    <div class="tick">✓</div>
+    <h2 data-i18n="sentTitle"></h2>
+    <p class="muted" data-i18n="sentSub"></p>
+    <div style="height:6px"></div>
+    <button class="btn ghost" id="againBtn" type="button" data-i18n="sendAnother"></button>
+    <a class="btn" href="/" data-i18n="makeYours"></a>
+  </div>
+
+  <div class="ad">
+    <script type="text/javascript">
+      atOptions = { 'key' : '00b0e1202d45dc9b8a2254b54bf39123', 'format' : 'iframe', 'height' : 50, 'width' : 320, 'params' : {} };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/00b0e1202d45dc9b8a2254b54bf39123"></script>
+  </div>
+</main>
+
+<footer>
+  <a href="/privacy" data-i18n="privacy"></a>
+  <a href="/terms" data-i18n="terms"></a>
+  <a href="/" data-i18n="backHome"></a>
+</footer>
+
+<div class="modal" id="gate" hidden>
+  <div class="card gatebox">
+    <h2 data-i18n="gateTitle"></h2>
+    <p class="muted" data-i18n="gateText"></p>
+    <div class="btns">
+      <button class="btn" id="gateYes" type="button" data-i18n="gateYes"></button>
+      <button class="btn ghost" id="gateNo" type="button" data-i18n="gateNo"></button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  const boxId = (location.pathname.match(/\/b\/([a-z0-9]+)/) || [])[1] || '';
+  const CATS = ['confession','crush','question','advice','opinion','joke','random'];
+  let category = 'random';
+  let box = null;
+
+  const chips = document.getElementById('chips');
+  const msg = document.getElementById('msg');
+  const counter = document.getElementById('counter');
+  const sendCard = document.getElementById('sendCard');
+  const sentCard = document.getElementById('sentCard');
+
+  function paintChips(){
+    chips.innerHTML = '';
+    CATS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = SB.t('cats.' + c);
+      b.setAttribute('aria-pressed', String(c === category));
+      b.addEventListener('click', () => { category = c; paintChips(); });
+      chips.appendChild(b);
+    });
+  }
+  paintChips();
+  document.addEventListener('sb:lang', () => {
+    paintChips();
+    if (box) paintBox();
+  });
+
+  function paintBox(){
+    document.getElementById('boxTitle').textContent = box.name || (SB.lang === 'ar' ? 'صندوق أسرار' : 'A secret box');
+    document.getElementById('boxBadge').textContent = box.closed
+      ? '🔒 ' + SB.t('closed')
+      : '🔒 ' + (box.count || 0) + ' ' + SB.t('msgCount');
+  }
+
+  msg.addEventListener('input', () => {
+    counter.textContent = msg.value.length + ' / 500';
+  });
+
+  SB.api('/box/' + boxId).then(r => { box = r.box; paintBox(); if (box.closed) lock(); })
+    .catch(e => { document.getElementById('boxTitle').textContent = SB.t('err.not_found'); sendCard.classList.add('hidden'); });
+
+  function lock(){
+    sendCard.classList.add('hidden');
+    document.getElementById('boxTitle').textContent = (box && box.name) || SB.t('closed');
+    document.getElementById('boxBadge').textContent = '🔒 ' + SB.t('closed');
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const body = msg.value.trim();
+    if (!body) { SB.toast(SB.t('err.empty')); return; }
+    SB.gate(async () => {
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      const old = btn.textContent;
+      btn.textContent = SB.t('sending');
+      try {
+        await SB.api('/msg', { boxId, body, category, device: SB.device(), age: 1 });
+        sendCard.classList.add('hidden');
+        sentCard.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        SB.toast(SB.errMsg(e));
+        if (e.message === 'closed') lock();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    });
+  });
+
+  document.getElementById('againBtn').addEventListener('click', () => {
+    msg.value = ''; counter.textContent = '0 / 500';
+    sentCard.classList.add('hidden'); sendCard.classList.remove('hidden');
+    msg.focus();
+  });
+
+  // age gate on first visit to a send page
+  SB.gate(() => {});
+})();
+</script>
+</body>
+</html>
