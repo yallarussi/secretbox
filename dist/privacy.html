@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخصوصية — SECRET BOX</title>
+<meta name="description" content="إيه اللي بنحتفظ بيه وإيه اللي لأ، ومدة الاحتفاظ، وحدود الإخفاء في SECRET BOX.">
+<link rel="canonical" href="https://secretbox-at3.pages.dev/privacy">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">🔒</span><span>SECRET BOX</span></a>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+<main class="doc">
+  <h1>الخصوصية</h1>
+  <p class="tiny">آخر تحديث: ٢٦ ديسمبر ٢٠٢٦</p>
+
+  <h2>إيه اللي بنحتفظ بيه</h2>
+  <ul>
+    <li><b>الصندوق:</b> الاسم اللي تكتبه (اختياري)، وقت الإنشاء، وحالة الصندوق (مفتوح/مقفول).</li>
+    <li><b>مفتاح صاحب الصندوق:</b> بنحتفظ بـ hash منه بس. إحنا نفسنا مش قادرين نرجّعه لك — لو ضاع اللينك الخاص، الرسائل تفضل موجودة بس مفيش طريق تاني ليها.</li>
+    <li><b>الرسائل:</b> نص الرسالة، نوعها، ووقت وصولها.</li>
+    <li><b>لمكافحة الإساءة:</b> hash من عنوان IP (مش العنوان نفسه) ومعرّف عشوائي للمتصفح. الاتنين بيتمسحوا بعد ٣٠ يوم.</li>
+    <li><b>عدّادات مؤقتة</b> لحدود الإرسال، بتتمسح بعد يومين.</li>
+  </ul>
+
+  <h2>إيه اللي مش بنحتفظ بيه</h2>
+  <ul>
+    <li>مفيش أسماء، إيميلات، أرقام تليفون، أو حسابات — مفيش تسجيل أصلاً.</li>
+    <li>مفيش عنوان IP خام مخزّن، ومفيش ملفات تعريف إعلانية خاصة بينا.</li>
+    <li>مفيش بيع أو مشاركة لبياناتك مع أي حد.</li>
+  </ul>
+
+  <h2>هل المرسل مجهول تمامًا؟</h2>
+  <p>بالنسبة لصاحب الصندوق: أيوه، مش بيشوف مين بعت. بالنسبة للمنصة: لأ. بنحتفظ بـ hash من الـ IP ومعرّف المتصفح ٣٠ يوم، وده اللي بيخلينا نوقف السبام والتهديد ونستجيب للطلبات القانونية. أي موقع بيقولك إن المرسل مجهول تمامًا قدام المنصة نفسها بيقول حاجة مش حقيقية.</p>
+
+  <h2>الإبلاغ والحجب</h2>
+  <p>صاحب الصندوق يقدر يحذف أي رسالة، يحجب المرسل (بيتمنع من الصندوق ده)، أو يبلّغ عن الرسالة — والإبلاغ بيحجب المرسل تلقائيًا وبيعلّم الرسالة. لو فيه تهديد حقيقي، بلّغ الشرطة أو الجهة المختصة في بلدك، واحتفظ بلينك الرسالة.</p>
+
+  <h2>مفيش كشف هوية مقابل فلوس</h2>
+  <p>إحنا مش بنبيع هوية المرسل لأي حد، ولا في المستقبل، ولا بأي مبلغ.</p>
+
+  <h2>العمر</h2>
+  <p>الموقع لمن عمره ١٣ سنة أو أكبر. لو عمرك أقل من كده، امتنع عن الاستخدام.</p>
+
+  <h2>التخزين على جهازك</h2>
+  <p>بنستخدم تخزين المتصفح لأربع حاجات بس: اللغة، إنك عدّيت بوابة العمر، معرّف المتصفح العشوائي (لمكافحة الإساءة)، ومفتاح صندوقك لو فتحته من نفس الجهاز. مفيش تعقّب عبر المواقع.</p>
+
+  <h2>الإعلانات</h2>
+  <p>الصفحات فيها إعلانات من شبكة إعلانية خارجية، والشبكة دي بتستخدم الكوكيز بتاعتها. إحنا مش بنبعتلها نص الرسائل ولا محتوى الصناديق.</p>
+
+  <h2>حذف بياناتك</h2>
+  <p>تقدر تحذف أي رسالة من صندوقك. لو عايز تحذف الصندوق نفسه وكل رسائله، ابعت طلب من خلال رابط الصندوق الخاص بيك — بنمسح الرسائل نهائيًا.</p>
+
+  <hr class="hr">
+  <h1 lang="en" style="display:block">Privacy (English)</h1>
+  <h2>What we store</h2>
+  <ul>
+    <li><b>The box:</b> the name you type (optional), creation time, open/closed state.</li>
+    <li><b>Owner key:</b> only a hash of it. We cannot recover it for you — if you lose your private inbox link, the messages still exist but there is no other way in.</li>
+    <li><b>Messages:</b> the text, its category, and when it arrived.</li>
+    <li><b>Abuse control:</b> a hash of the IP address (not the address) and a random browser id. Both are deleted after 30 days.</li>
+    <li><b>Temporary counters</b> for rate limits, deleted after two days.</li>
+  </ul>
+  <h2>What we do not store</h2>
+  <ul>
+    <li>No names, emails, phone numbers or accounts — there is no sign-up at all.</li>
+    <li>No raw IP addresses, no ad profiles of our own.</li>
+    <li>No selling or sharing of your data.</li>
+  </ul>
+  <h2>Is the sender fully anonymous?</h2>
+  <p>To the box owner: yes, they never see who wrote. To the platform: no. We keep a hashed IP and a browser id for 30 days, which is how spam and threats get stopped and how legal requests are answered. Any site telling you a sender is fully anonymous to the platform itself is telling you something untrue.</p>
+  <h2>Reporting and blocking</h2>
+  <p>The owner can delete any message, block a sender from that box, or report a message — reporting blocks the sender automatically and flags the message. If there is a real threat, contact your local police and keep the message.</p>
+  <h2>No paid identity reveal</h2>
+  <p>We do not sell a sender's identity to anyone, ever, at any price.</p>
+  <h2>Age</h2>
+  <p>This site is for users 13 and older.</p>
+  <h2>Browser storage</h2>
+  <p>Four things only: language, that you passed the age gate, a random browser id for abuse control, and your own box key if you open it on the same device. No cross-site tracking.</p>
+  <h2>Ads</h2>
+  <p>Pages carry ads from an external ad network, which uses its own cookies. We never send it message text or box content.</p>
+  <h2>Deleting your data</h2>
+  <p>You can delete any message from your inbox. To delete the box and every message in it, send the request from your private box link and we erase the messages permanently.</p>
+</main>
+<footer><a href="/">SECRET BOX</a><a href="/terms">الشروط / Terms</a></footer>
+<script src="/assets/common.js"></script>
+</body>
+</html>
