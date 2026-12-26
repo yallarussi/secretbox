@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>صندوقك — SECRET BOX</title>
+<meta name="theme-color" content="#08070f">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">🔒</span><span>SECRET BOX</span></a>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow" id="stateBadge">🔒</span>
+    <h1 id="boxTitle">—</h1>
+    <p class="lead"><span id="countLabel"></span></p>
+  </section>
+
+  <div class="card" id="linkCard">
+    <p class="tiny" data-i18n="yourLink"></p>
+    <div class="linkrow">
+      <input type="text" id="boxLink" readonly>
+      <button class="btn small" id="copyBtn" type="button" data-i18n="copy"></button>
+    </div>
+    <div class="sharerow">
+      <a class="share" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="share" id="shareTg" target="_blank" rel="noopener">Telegram</a>
+      <a class="share" id="shareX" target="_blank" rel="noopener">X</a>
+      <button class="share" id="shareMore" type="button">⋯</button>
+    </div>
+  </div>
+
+  <div style="height:14px"></div>
+  <div id="list"></div>
+
+  <div class="card empty" id="empty" hidden>
+    <div class="big">📭</div>
+    <h3 data-i18n="noMessages"></h3>
+    <p class="tiny" data-i18n="emptyHint"></p>
+  </div>
+
+  <div class="ad">
+    <script type="text/javascript">
+      atOptions = { 'key' : '48ccd67ad2223a1a03cfc9fc9bf06224', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {} };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224"></script>
+  </div>
+
+  <details class="settings card">
+    <summary data-i18n="settings"></summary>
+    <label for="nameInput" style="margin-top:8px" data-i18n="rename"></label>
+    <div class="linkrow">
+      <input type="text" id="nameInput" maxlength="40">
+      <button class="btn small" id="saveName" type="button" data-i18n="save"></button>
+    </div>
+    <div class="toggle" style="margin-top:14px">
+      <span class="tiny" data-i18n="closeBox"></span>
+      <button class="switch" id="closeSwitch" role="switch" aria-checked="false" type="button"></button>
+    </div>
+  </details>
+</main>
+
+<footer>
+  <a href="/privacy" data-i18n="privacy"></a>
+  <a href="/terms" data-i18n="terms"></a>
+  <a href="/" data-i18n="backHome"></a>
+</footer>
+
+<div class="modal" id="gate" hidden>
+  <div class="card gatebox">
+    <h2 data-i18n="gateTitle"></h2>
+    <p class="muted" data-i18n="gateText"></p>
+    <div class="btns">
+      <button class="btn" id="gateYes" type="button" data-i18n="gateYes"></button>
+      <button class="btn ghost" id="gateNo" type="button" data-i18n="gateNo"></button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  const boxId = (location.pathname.match(/\/i\/([a-z0-9]+)/) || [])[1] || '';
+  const key = (location.hash.match(/k=([A-Za-z0-9_-]+)/) || [])[1] || localStorage.getItem('sb_key_' + boxId) || '';
+  let box = null, messages = [];
+
+  if (key) localStorage.setItem('sb_key_' + boxId, key);
+
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+
+  function paintHeader(){
+    document.getElementById('boxTitle').textContent = (box && box.name) || (SB.lang === 'ar' ? 'صندوقك' : 'Your inbox');
+    document.getElementById('stateBadge').textContent = box && box.closed ? '🔒 ' + SB.t('closed') : '🔓 ' + SB.t('open');
+    document.getElementById('countLabel').textContent = (box ? box.count : 0) + ' ' + SB.t('msgCount');
+    document.getElementById('nameInput').value = (box && box.name) || '';
+    document.getElementById('closeSwitch').setAttribute('aria-checked', String(!!(box && box.closed)));
+    const url = location.origin + '/b/' + boxId;
+    document.getElementById('boxLink').value = url;
+    const text = SB.lang === 'ar' ? 'ابعتلي رسالة مجهولة على صندوقي:' : 'Send me an anonymous message:';
+    const s = SB.shareLinks(url, text);
+    document.getElementById('shareWa').href = s.wa;
+    document.getElementById('shareTg').href = s.tg;
+    document.getElementById('shareX').href = s.x;
+  }
+
+  function render(){
+    list.innerHTML = '';
+    empty.hidden = messages.length > 0;
+    messages.forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'msg';
+      const reported = m.status === 'reported';
+      d.innerHTML =
+        '<div class="meta"><span class="badge' + (reported ? ' warn' : '') + '">' + SB.esc(SB.t('cats.' + m.category)) +
+        (reported ? ' · ' + SB.t('reported') : '') + '</span><span class="tiny">' + SB.timeAgo(m.at) + '</span></div>' +
+        '<div class="body">' + SB.esc(m.body) + '</div>' +
+        '<div class="acts">' +
+          '<button class="act" data-a="report">' + SB.t('report') + '</button>' +
+          '<button class="act" data-a="block">' + SB.t('block') + '</button>' +
+          '<button class="act danger" data-a="delete">' + SB.t('delete') + '</button>' +
+        '</div>';
+      d.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => act(b.dataset.a, m.id)));
+      list.appendChild(d);
+    });
+  }
+
+  async function load(){
+    if (!key) { document.getElementById('boxTitle').textContent = SB.t('err.denied'); return; }
+    try {
+      const r = await SB.api('/inbox', { boxId, ownerKey: key });
+      box = r.box; messages = r.messages;
+      paintHeader(); render();
+    } catch (e) {
+      document.getElementById('boxTitle').textContent = SB.errMsg(e);
+    }
+  }
+
+  async function act(action, messageId){
+    try {
+      await SB.api('/owner', { boxId, ownerKey: key, action, messageId });
+      if (action === 'report') SB.toast(SB.t('reported'));
+      else if (action === 'block') SB.toast(SB.t('blocked') || SB.t('saved'));
+      else SB.toast(SB.t('deleted'));
+      await load();
+    } catch (e) { SB.toast(SB.errMsg(e)); }
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const ok = await SB.copy(document.getElementById('boxLink').value);
+    if (ok) SB.toast(SB.t('copied'));
+  });
+  document.getElementById('shareMore').addEventListener('click', async () => {
+    const url = location.origin + '/b/' + boxId;
+    if (navigator.share) { try { await navigator.share({ url, title: 'SECRET BOX' }); } catch {} }
+    else { await SB.copy(url); SB.toast(SB.t('copied')); }
+  });
+  document.getElementById('saveName').addEventListener('click', async () => {
+    try {
+      const r = await SB.api('/owner', { boxId, ownerKey: key, action: 'rename', name: document.getElementById('nameInput').value.trim() });
+      if (box) box.name = r.name;
+      paintHeader(); SB.toast(SB.t('saved'));
+    } catch (e) { SB.toast(SB.errMsg(e)); }
+  });
+  document.getElementById('closeSwitch').addEventListener('click', async (ev) => {
+    const next = ev.currentTarget.getAttribute('aria-checked') !== 'true';
+    try {
+      await SB.api('/owner', { boxId, ownerKey: key, action: 'close', closed: next });
+      if (box) box.closed = next;
+      paintHeader(); SB.toast(SB.t('saved'));
+    } catch (e) { SB.toast(SB.errMsg(e)); }
+  });
+
+  document.addEventListener('sb:lang', () => { if (box) { paintHeader(); render(); } });
+
+  SB.gate(() => {});
+  load();
+})();
+</script>
+</body>
+</html>
