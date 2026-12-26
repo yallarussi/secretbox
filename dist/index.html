@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SECRET BOX — صندوق أسرارك | رسائل مجهولة بدون حساب</title>
+<meta name="description" content="اعمل صندوق رسائل مجهولة في ثانية، خد لينك وابعته لأي حد. أي حد يفتحه يبعتلك رسالة مجهولة من غير حساب — وإنت مش شايف مين بعت. Create an anonymous message box and share one link.">
+<link rel="canonical" href="https://secretbox-at3.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SECRET BOX — صندوق أسرارك">
+<meta property="og:description" content="صندوق رسائل مجهولة بلينك واحد. بدون حساب للمرسل، وبدون ما تعرف مين بعت.">
+<meta name="theme-color" content="#08070f">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="mark">🔒</span><span>SECRET BOX</span></a>
+  <button class="langbtn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow" data-i18n="eyebrow"></span>
+    <h1 data-i18n="h1"></h1>
+    <p class="lead" data-i18n="lead"></p>
+
+    <div class="card" id="createCard">
+      <label for="boxName" data-i18n="nameLabel"></label>
+      <input type="text" id="boxName" maxlength="40" autocomplete="off" data-i18n-ph="namePlaceholder">
+      <div style="height:14px"></div>
+      <button class="btn" id="createBtn" type="button" data-i18n="create"></button>
+      <p class="tiny" style="margin-top:12px" data-i18n="ageNote"></p>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <p class="tiny" data-i18n="linkLabel"></p>
+      <div class="linkrow">
+        <input type="text" id="boxLink" readonly>
+        <button class="btn small" id="copyBtn" type="button" data-i18n="copy"></button>
+      </div>
+      <div class="sharerow">
+        <a class="share" id="shareWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="share" id="shareTg" target="_blank" rel="noopener">Telegram</a>
+        <a class="share" id="shareX" target="_blank" rel="noopener">X</a>
+        <button class="share" id="shareMore" type="button">⋯</button>
+      </div>
+      <div style="height:12px"></div>
+      <a class="btn ghost" id="inboxBtn" data-i18n="openInboxAr"></a>
+      <p class="tiny" style="margin-top:12px" data-i18n="inboxWarn"></p>
+    </div>
+  </section>
+
+  <section class="steps">
+    <div class="card step"><div class="n">1</div><div><h3 data-i18n="s1t"></h3><p class="tiny" data-i18n="s1d"></p></div></div>
+    <div class="card step"><div class="n">2</div><div><h3 data-i18n="s2t"></h3><p class="tiny" data-i18n="s2d"></p></div></div>
+    <div class="card step"><div class="n">3</div><div><h3 data-i18n="s3t"></h3><p class="tiny" data-i18n="s3d"></p></div></div>
+  </section>
+
+  <div class="ad">
+    <script type="text/javascript">
+      atOptions = { 'key' : '48ccd67ad2223a1a03cfc9fc9bf06224', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {} };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224"></script>
+  </div>
+
+  <section class="card">
+    <h2 data-i18n="rulesTitle"></h2>
+    <hr class="hr">
+    <ul class="tiny" style="padding-inline-start:18px; display:grid; gap:9px">
+      <li data-i18n="r1"></li>
+      <li data-i18n="r2"></li>
+      <li data-i18n="r3"></li>
+      <li data-i18n="r4"></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <a href="/privacy" data-i18n="privacy"></a>
+  <a href="/terms" data-i18n="terms"></a>
+  <span>SECRET BOX</span>
+</footer>
+
+<div class="modal" id="gate" hidden>
+  <div class="card gatebox">
+    <h2 data-i18n="gateTitle"></h2>
+    <p class="muted" data-i18n="gateText"></p>
+    <div class="btns">
+      <button class="btn" id="gateYes" type="button" data-i18n="gateYes"></button>
+      <button class="btn ghost" id="gateNo" type="button" data-i18n="gateNo"></button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  const nameEl = document.getElementById('boxName');
+  const btn = document.getElementById('createBtn');
+  const card = document.getElementById('createCard');
+  const res = document.getElementById('resultCard');
+  const linkEl = document.getElementById('boxLink');
+
+  document.addEventListener('sb:lang', () => { if (res.dataset.url) paintShare(); });
+
+  function paintShare(){
+    const url = res.dataset.url;
+    const text = SB.lang === 'ar' ? 'ابعتلي رسالة مجهولة على صندوقي:' : 'Send me an anonymous message:';
+    const s = SB.shareLinks(url, text);
+    document.getElementById('shareWa').href = s.wa;
+    document.getElementById('shareTg').href = s.tg;
+    document.getElementById('shareX').href = s.x;
+  }
+
+  btn.addEventListener('click', () => {
+    SB.gate(async () => {
+      btn.disabled = true;
+      const old = btn.textContent;
+      btn.textContent = SB.t('creating');
+      try {
+        const r = await SB.api('/box', { name: nameEl.value.trim(), age: 1 });
+        const url = location.origin + '/b/' + r.id;
+        res.dataset.url = url;
+        res.dataset.inbox = location.origin + '/i/' + r.id + '#k=' + r.ownerKey;
+        linkEl.value = url;
+        document.getElementById('inboxBtn').href = res.dataset.inbox;
+        card.classList.add('hidden');
+        res.classList.remove('hidden');
+        paintShare();
+        localStorage.setItem('sb_last_inbox', res.dataset.inbox);
+        const ok = await SB.copy(url); if (ok) SB.toast(SB.t('copied'));
+      } catch (e) {
+        SB.toast(SB.errMsg(e));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    });
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const ok = await SB.copy(linkEl.value);
+    if (ok) SB.toast(SB.t('copied'));
+  });
+
+  document.getElementById('shareMore').addEventListener('click', async () => {
+    const url = res.dataset.url;
+    if (navigator.share) { try { await navigator.share({ url, title: 'SECRET BOX' }); } catch {} }
+    else { await SB.copy(url); SB.toast(SB.t('copied')); }
+  });
+})();
+</script>
+</body>
+</html>
